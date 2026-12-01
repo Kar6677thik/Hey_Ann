@@ -179,6 +179,13 @@ class MainActivity : Activity() {
                 )
                 text("Usage is billed whenever the phone reports, even after time offline. Accessibility off for more than 15 min, or no contact with Hey Ann for 48 h, counts as a lapse. Reboots and a flat battery don't.", T.Faint, top = 6)
             }
+
+            // Google Pay (and some banking apps) refuse to run while a sideloaded accessibility service is on.
+            card(top = 12) {
+                text("Paying with Google Pay?", T.Heading)
+                payLine = text("", T.Small, top = 6)
+                payBtn = button("", Btn.Secondary, top = 12) { payTap() }
+            }
             text("Blocks only the apps you wall in Hey Ann. Calls, messages, the camera and everything else are never touched.", T.Faint, top = 16, center = true)
         })
     }
@@ -205,6 +212,7 @@ class MainActivity : Activity() {
     }
 
     private fun render() {
+        renderPay()
         val s = Store.snapshot
         val paired = Store.configured
         val a11y = a11yOn()
@@ -355,6 +363,33 @@ class MainActivity : Activity() {
             formMessage.setTextColor(if (r.isSuccess) Tone.Positive.ink else Tone.Warning.ink)
             formMessage.text = r.fold({ "Connected." }, { it.message })
         }
+    }
+
+    private lateinit var payLine: TextView
+    private lateinit var payBtn: TextView
+
+    private fun renderPay() {
+        if (!::payBtn.isInitialized) return
+        if (a11yOn()) {
+            payLine.text = "Google Pay won't open while the wall is on. Turn it off here (no 30-second wait), pay, then switch it back on within 15 minutes and nothing is charged."
+            payBtn.text = "Turn off to pay"
+        } else {
+            payLine.text = "The wall is off. Switch Hey Ann wall back on in Accessibility: after 15 minutes off it counts as a lapse."
+            payBtn.text = "Turn the wall back on"
+        }
+    }
+
+    private fun payTap() {
+        if (!a11yOn()) { open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); return }
+        android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Turn the wall off to pay?")
+            .setMessage("Walled apps aren't blocked while it's off, and their use is still billed. Turn it back on within 15 minutes (Settings → Accessibility → Hey Ann wall) and there's no lapse.")
+            .setPositiveButton("Turn off") { _, _ ->
+                if (!WallService.switchOffForPayment()) open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                main.postDelayed({ renderPay() }, 600)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun a11yOn(): Boolean =
