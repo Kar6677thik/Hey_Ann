@@ -56,6 +56,7 @@ class WallService : AccessibilityService() {
     override fun onServiceConnected() {
         Store.init(this)
         running = true
+        instance = this
         ReportJob.schedule(this)
         checkGap()
         Store.markAlive(this)
@@ -70,6 +71,7 @@ class WallService : AccessibilityService() {
 
     override fun onDestroy() {
         running = false
+        if (instance === this) instance = null
         Store.onState = null
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
@@ -268,5 +270,18 @@ class WallService : AccessibilityService() {
         /** True while the service is connected (for the status screen). */
         @Volatile var running = false
             private set
+        @Volatile private var instance: WallService? = null
+
+        /**
+         * "Turn off to pay": apps like Google Pay refuse to run while a sideloaded accessibility service is on. The
+         * service switches itself off (Android allows that, never the reverse); the user turns it back on in Settings.
+         * Back within 15 min is not a lapse (the gap counts from now).
+         */
+        fun switchOffForPayment(): Boolean {
+            val s = instance ?: return false
+            Store.markAlive(s)
+            s.disableSelf()
+            return true
+        }
     }
 }
