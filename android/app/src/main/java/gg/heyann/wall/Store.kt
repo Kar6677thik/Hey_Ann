@@ -16,7 +16,8 @@ import javax.crypto.spec.GCMParameterSpec
 
 /** Everything the app remembers. One process, so the service and the screens share this object. */
 object Store {
-    const val DEFAULT_URL = "https://heyann.tailf67d61.ts.net"
+    /** What the URL field starts with on a fresh install. The real address is typed in while pairing: this repo is public. */
+    const val DEFAULT_URL = "https://"
     private const val KEY_ALIAS = "heyann_device_token"
 
     private lateinit var prefs: SharedPreferences
