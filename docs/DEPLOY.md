@@ -4,7 +4,7 @@ Hey Ann runs in k3s on Megatron as a hand-reviewed namespace, set up the same wa
 
 | | Address | Who can reach it | Auth |
 |---|---|---|---|
-| UI + API | `https://heyann.tailf67d61.ts.net` | your devices on the tailnet (`tailscale serve`, tailnet policy grant) | password, remembered 30 days per device |
+| UI + API | `https://heyann.<tailnet>.ts.net` | your devices on the tailnet (`tailscale serve`, tailnet policy grant) | password, remembered 30 days per device |
 | MCP | `https://heyann-mcp.karthiksurkanti.in/mcp` | the internet, through the Cloudflare tunnel, **only** `/mcp` and `/.well-known/oauth-protected-resource[/mcp]` | Orbit Identity OAuth, owner only |
 
 Both run in one process on two listeners (`:8080` UI, `:8081` MCP). The MCP listener answers 404 to every other path, so a wrong tunnel rule can't expose the UI.
@@ -96,7 +96,9 @@ Hey Ann re-reads it when the ConfigMap changes, so a key rotation needs no resta
 
 ```bash
 kubectl get svc -A -o wide | grep '10.43.0.10'        # 10.43.0.106 must be free
-sed "s/IMAGE_DIGEST/<digest from step 1>/" deploy/heyann.yaml > /tmp/heyann.yaml
+TAILNET=$(tailscale status --json | sed -n 's/^ *"MagicDNSSuffix": "\([^.]*\)\..*/\1/p' | head -n1)
+sed "s/IMAGE_DIGEST/<digest from step 1>/; s/TAILNET_NAME/${TAILNET:?}/" deploy/heyann.yaml > /tmp/heyann.yaml
+grep -nE 'IMAGE_DIGEST|TAILNET_NAME' /tmp/heyann.yaml   # must print nothing
 kubectl apply --dry-run=server -f /tmp/heyann.yaml
 kubectl apply -f /tmp/heyann.yaml
 kubectl -n heyann rollout status deploy/heyann
@@ -112,7 +114,7 @@ kubectl -n heyann rollout status deploy/heyann
    sudo tailscale serve --service=svc:heyann --https=443 http://10.43.0.106:8080
    tailscale funnel status        # heyann must NOT be listed
    ```
-3. Open `https://heyann.tailf67d61.ts.net`, sign in, and keep "Remember this device" ticked. On your phone, use the browser's "Add to Home Screen".
+3. Open `https://heyann.<tailnet>.ts.net`, sign in, and keep "Remember this device" ticked. On your phone, use the browser's "Add to Home Screen".
 
 Never use `tailscale funnel` for Hey Ann.
 
@@ -166,8 +168,8 @@ Test this once before relying on it. The steps are at the top of `deploy/restore
 
 - **From your laptop:**
   - The UI without a session shows the sign-in screen.
-  - `curl https://heyann.tailf67d61.ts.net/api/board` returns 401.
-  - A different Host is refused: `curl -k -H 'Host: x' https://heyann.tailf67d61.ts.net/api/board` returns 403.
+  - `curl https://heyann.<tailnet>.ts.net/api/board` returns 401.
+  - A different Host is refused: `curl -k -H 'Host: x' https://heyann.<tailnet>.ts.net/api/board` returns 403.
 - **Service account:** `kubectl auth can-i --list --as=system:serviceaccount:heyann:heyann -n heyann` shows nothing beyond the defaults.
 - **No egress from the pod:** `kubectl -n heyann exec deploy/heyann -- node -e "fetch('https://example.com').then(()=>console.log('OPEN'),()=>console.log('blocked'))"` prints `blocked`.
 - **After step 5:**

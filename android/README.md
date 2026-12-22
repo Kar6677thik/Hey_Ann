@@ -58,7 +58,7 @@ Updating works the same way: install the new APK over the old one. Your pairing 
 
 1. **Pair.** In Hey Ann on the web, go to **Settings → Wallet → Pair phone**. Copy the token; it's shown only once.
 2. **Connect.** Open **Hey Ann wall** on the phone:
-   - Check the server URL (default `https://heyann.tailf67d61.ts.net`). Tailscale must be connected on the phone.
+   - Enter the server URL, `https://heyann.<tailnet>.ts.net` (the address you open Hey Ann at on the web). An update keeps the saved one. Tailscale must be connected on the phone.
    - Paste the token and tap **Save and test**. You should see "Connected".
 3. **Usage access.** Tap **Open Usage access settings**, pick **Hey Ann wall** and allow it.
 4. **Accessibility.** Tap **Open Accessibility settings**. Find **Hey Ann wall** (often under *Downloaded apps* or *Installed apps*) and switch it on.

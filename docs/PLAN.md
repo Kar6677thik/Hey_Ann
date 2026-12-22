@@ -67,7 +67,7 @@ So the Cloudflare/D1 stack from revision 1 is withdrawn. Hey Ann copies **Socrat
  Claude / ChatGPT clouds ─► Cloudflare tunnel ─► heyann-mcp.karthiksurkanti.in
                                                    only /mcp + /.well-known/oauth-protected-resource[/mcp]
                                                         │
- Your devices ─► tailnet (tailscale serve) ─► heyann.tailf67d61.ts.net
+ Your devices ─► tailnet (tailscale serve) ─► heyann.<tailnet>.ts.net
                                                         │
           ┌──────────────── pod: heyann (namespace heyann) ────────────────┐
           │  :8081 MCP listener (Orbit Identity JWT)  → src/mcp/server.ts  │
@@ -200,6 +200,6 @@ On ChatGPT, the connector must be enabled in the chat (or available through deve
 
 ## 11. Open items
 
-- **Hostnames:** the proposal is `heyann-mcp.karthiksurkanti.in` (public MCP) and `heyann.tailf67d61.ts.net` (UI). Confirm or rename.
+- **Hostnames:** the proposal is `heyann-mcp.karthiksurkanti.in` (public MCP) and `heyann.<tailnet>.ts.net` (UI). Confirm or rename.
 - **ClusterIP, Identity resource index, and scrape job:** the Orbit Cloud thread picks these at M3.
 - **Timezone:** taken from the browser on first UI login and stored in `settings`.
